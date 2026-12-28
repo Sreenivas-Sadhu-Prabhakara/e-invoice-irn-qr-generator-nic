@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>e-Invoice IRN + QR Generator (NIC IRP) · Open MSME</title>
+<meta name="description" content="A free, local GST invoice form for Indian businesses in the e-invoice net. It makes the e-invoice file for the IRP, checks the IRP's signed reply against the invoice, and prints the e-invoice PDF with the IRN and QR code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> e-Invoice IRN + QR <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tax · GST e-invoicing · India</p>
+    <h1>e-Invoice IRN + QR generator for businesses new to the e-invoice net</h1>
+    <p class="lede">Once your turnover has exceeded Rs 5 crore in any year since 2017-18, a B2B invoice is valid only after it is reported to the Invoice Registration Portal (IRP) and carries the IRN and signed QR the IRP gives back. This tool is the simple invoice form for a business without an ERP that does it: it makes the e-invoice file, checks the IRP's reply against the invoice, and prints the PDF.</p>
+    <div class="who">
+      <span class="pill">Growing SMEs newly in the e-invoice net</span>
+      <span class="pill reg">Rule 48(4) CGST Rules · Notification 10/2023-CT · Notification 04/2026-CT</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does, and what it does not</h2>
+    <p><strong>It does not connect to the IRP and it never makes an IRN.</strong> Only the IRP issues an IRN and signs the QR code; a tool that made its own would be printing fakes. Talking to the IRP's API also needs registered API credentials through a GSP, which this tool does not hold. So the tool does the parts that can honestly be done on your computer, and you do the upload:</p>
+    <ol>
+      <li><strong>Fill in the document.</strong> A tax invoice, credit note or debit note to a registered buyer, or a self-invoice for a reverse-charge purchase from an unregistered supplier (RCMDOM) or for an import of services (RCMIMP). The tool works out CGST and SGST or IGST from the place of supply, line by line in whole paise.</li>
+      <li><strong>See whether it needs an IRN, and why.</strong> Every document shows the rule its answer came from. Without your turnover the answer is "cannot tell yet", never "not needed".</li>
+      <li><strong>Download the e-invoice file</strong> and upload it through your GSP, your accounting software or the IRP's own tool.</li>
+      <li><strong>Paste the IRP's reply back.</strong> The tool decodes the signed QR and compares every field the IRP certified (GSTINs, number, type, date, total, line count, main HSN, IRN) with the document. A reply for another invoice, or one that was altered, is refused and the field is named. With the IRP's public key under Settings it also checks the signature.</li>
+      <li><strong>Print the PDF</strong> with the IRN, acknowledgement and the QR code drawn from the IRP's signed text. A document that needs an IRN and has none prints as <em>NOT VALID AS AN INVOICE</em>.</li>
+    </ol>
+
+    <h2>How it could mislead you, and what it does about each</h2>
+    <div class="tablewrap" tabindex="0">
+    <table class="breakdown">
+      <tr><td><strong>Risk</strong></td><td><strong>What the tool does</strong></td></tr>
+      <tr><td>An invoice looks valid when it is not</td><td>No IRN is ever generated. Until the IRP's reply is recorded, an invoice that needs an IRN prints with a red NOT VALID banner on every page; one the tool cannot judge prints as DRAFT; a cancelled or void one says so.</td></tr>
+      <tr><td>The wrong IRN on an invoice</td><td>Every certified field in the signed QR is compared with the document. An acknowledgement dated in the future or before the invoice is refused. The PDF says whether the signature was checked.</td></tr>
+      <tr><td>"No IRN needed" when one is</td><td>Exactly Rs 5 crore does not exceed Rs 5 crore, Rs 5 crore and one paisa does. No turnover entered means "cannot tell". Self-invoices follow Notification 04/2026-CT: the IRP takes them from 15 December 2026, and they need an IRN from 1 January 2027.</td></tr>
+      <tr><td>Wrong tax</td><td>Integer paise, half-up rounding once per line and per tax head, IGST for an import of services always. Typed numbers are read as typed: "1,5" or "1,00,00" is refused with the text you typed, not read as 15 or 10,000.</td></tr>
+      <tr><td>A number or code the IRP refuses</td><td>Up to 16 characters, not starting with 0, / or -, once per financial year. Look-alikes such as INV/12 and INV-12 are named. A 4-digit HSN is refused when last year's turnover exceeded Rs 5 crore. A service code must start with 99.</td></tr>
+      <tr><td>A layout taken for the official one</td><td>The e-invoice file and the PDF are this tool's own working layouts and say so on screen and on the page.</td></tr>
+    </table>
+    </div>
+
+    <h2>Worked example (made up)</h2>
+    <p>Every name and figure below is invented for this page. A Bengaluru tool maker with highest turnover Rs 6.2 crore and last year's turnover Rs 5.8 crore sells to a Pune buyer:</p>
+    <pre>Line 1  Carbide end mill, HSN 82077010   10 NOS x Rs 1,234.50 = 12,345.00
+        less discount 345.00              taxable 12,000.00
+        IGST 18%                          2,160.00     total 14,160.00
+Line 2  Tool steel bar, HSN 72269190   12.345 KGS x Rs 99.99 = 1,234.37655
+        rounded half up                   taxable  1,234.38
+        IGST 18% = 222.1884               222.19       total  1,456.57
+
+Karnataka (29) to Maharashtra (27): inter-state, IGST
+Taxable 13,234.38 · IGST 2,382.19 · Total invoice value Rs 15,616.57
+IRN needed: highest turnover exceeds Rs 5 crore (Notification 10/2023-CT)</pre>
+    <p>The tool's file for the IRP carries <code>"TotInvVal": 15616.57</code>. A pasted reply whose signed QR says 15616.75 is refused: <em>TotInvVal in the signed QR is '15616.75' but the document total is 15616.57.</em></p>
+
+    <h2>Install and run</h2>
+    <p>One jar, nothing outside the JDK. With Java 21 or later and Maven:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/e-invoice-irn-qr-generator-nic
+cd e-invoice-irn-qr-generator-nic
+mvn -q package
+java -jar target/e-invoice-irn-qr-generator-nic.jar
+
+# choose a different port or data file
+java -jar target/e-invoice-irn-qr-generator-nic.jar -addr 127.0.0.1:8469 -data ~/e-invoices.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code> and start under Settings. The server listens on the loopback address only.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the <code>-data</code> path, shown under Settings, written atomically with owner-only permissions. It holds your business details, your buyers' and suppliers' names, addresses and GSTINs, and the IRP's replies. Anyone who can read the file, or a backup of it, can read all of it. Downloaded file names carry the document number only. The tool makes no outbound network call of any kind.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>Not covered: exports, SEZ supplies and deemed exports, B2C invoices and their dynamic QR, cess, invoice-level discounts, other charges and rounding off, bills of supply, credit or debit notes on self-invoices, supplies on which a registered supplier's buyer pays reverse charge, and e-way bills. The GST rate on each line is yours to check: the tool does not look rates up.</p>
+      <p>The file layout follows the field names used by the e-invoice schema (FORM GST INV-01); the self-invoice rules come from one GSP's published note of 27 October 2026. Neither was validated against the published schema 1.2 file, a GSP sandbox or a real IRP reply. The IRP checks every file on upload and refuses what it does not accept. Not tax advice, and using it does not make anyone compliant.</p>
+    </div>
+
+    <p>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">Offline HSN/SAC + GST-rate finder</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/gstin-bulk-validator-vendor-filing-risk/">GSTIN bulk validator</a></p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

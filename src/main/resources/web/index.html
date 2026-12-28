@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>e-Invoice IRN + QR Generator · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> e-Invoice IRN + QR <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tax · GST e-invoicing · India</p>
+    <h1>GST e-invoices for the IRP, with the IRN and QR on the PDF</h1>
+    <p class="lede">Fill in a B2B invoice, credit note, debit note or reverse-charge self-invoice. The tool works out the tax, tells you whether it needs an IRN and why, makes the e-invoice file you upload to the IRP, checks the IRP's reply against the document, and prints the PDF with the IRN and signed QR code.</p>
+    <div class="who">
+      <span class="pill">Businesses newly in the e-invoice net</span>
+      <span class="pill reg">Rule 48(4) CGST Rules · Notification 10/2023-CT · Notification 04/2026-CT</span>
+      <span class="pill">Runs on your machine, sends nothing</span>
+    </div>
+  </section>
+
+  <p class="flash" id="setup" hidden></p>
+  <p class="note">This tool does not connect to the IRP and never makes an IRN: only the IRP issues one and signs the QR. You upload the file it makes through your GSP, your accounting software or the IRP's own tool, and paste the reply back.</p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="new" aria-pressed="true">New document</button>
+    <button type="button" data-tab="register" aria-pressed="false">Register</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── new document ───────── -->
+  <section class="card panel" id="panel-new">
+    <h2>New document</h2>
+    <p class="hint">Nothing is saved until you press Issue. Once issued, a document is never edited or deleted: a mistake is put right by a credit or debit note, by cancelling the IRN on the IRP inside its window, or, if it never got its IRN, by voiding it.</p>
+    <form id="doc-form" novalidate>
+      <fieldset class="field">
+        <legend>What are you issuing?</legend>
+        <label class="inline"><input type="radio" name="kind" value="B2B" checked> A sale to a registered business: tax invoice, credit note or debit note</label>
+        <label class="inline"><input type="radio" name="kind" value="RCMDOM"> A self-invoice for a reverse-charge purchase from an unregistered supplier in India (RCMDOM)</label>
+        <label class="inline"><input type="radio" name="kind" value="RCMIMP"> A self-invoice for an import of services from a supplier outside India (RCMIMP)</label>
+      </fieldset>
+
+      <div class="row3">
+        <div class="field" id="f-doctype-wrap"><label for="f-doctype">Document</label>
+          <select id="f-doctype">
+            <option value="INV">Tax invoice (INV)</option>
+            <option value="CRN">Credit note (CRN)</option>
+            <option value="DBN">Debit note (DBN)</option>
+          </select></div>
+        <div class="field"><label for="f-number">Number <span class="hint">up to 16 letters, digits, / and -</span></label>
+          <input type="text" id="f-number" autocomplete="off" placeholder="e.g. INV/1"></div>
+        <div class="field"><label for="f-date">Date</label><input type="date" id="f-date"></div>
+      </div>
+      <div class="row3" id="f-ref" hidden>
+        <div class="field"><label for="f-refnumber">Against invoice number</label><input type="text" id="f-refnumber" autocomplete="off"></div>
+        <div class="field"><label for="f-refdate">That invoice's date</label><input type="date" id="f-refdate"></div>
+      </div>
+
+      <h3 id="p-head">Buyer</h3>
+      <div class="field" id="p-pick-wrap" hidden><label for="p-pick">Fill from an earlier document <span class="hint">optional</span></label><select id="p-pick"></select></div>
+      <div class="row3">
+        <div class="field" id="p-gstin-wrap"><label for="p-gstin">GSTIN <span class="hint">its state comes from it</span></label><input type="text" id="p-gstin" autocomplete="off" placeholder="15 characters"></div>
+        <div class="field"><label for="p-legalName">Legal name</label><input type="text" id="p-legalName"></div>
+        <div class="field"><label for="p-tradeName">Trade name <span class="hint">optional</span></label><input type="text" id="p-tradeName"></div>
+        <div class="field"><label for="p-addr1">Address</label><input type="text" id="p-addr1"></div>
+        <div class="field"><label for="p-addr2">Address line 2 <span class="hint">optional</span></label><input type="text" id="p-addr2"></div>
+        <div class="field"><label for="p-loc">Town or city</label><input type="text" id="p-loc"></div>
+        <div class="field" id="p-pin-wrap"><label for="p-pin">PIN code</label><input type="text" id="p-pin" inputmode="numeric"></div>
+        <div class="field" id="p-state-wrap" hidden><label for="p-state">Supplier's state</label><select id="p-state"></select></div>
+        <div class="field" id="p-country-wrap" hidden><label for="p-country">Supplier's country <span class="hint">two-letter ISO code, e.g. US</span></label><input type="text" id="p-country" maxlength="2" autocomplete="off"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="f-pos">Place of supply <span class="hint" id="pos-hint">default: the buyer's state</span></label><select id="f-pos"></select></div>
+      </div>
+
+      <details class="field" id="ship">
+        <summary>Goods go to a different address (ship-to, optional)</summary>
+        <p class="hint">A ship-to GSTIN is optional: GSTN's plan to make it compulsory was put on hold in 2026. Check the current portal notice.</p>
+        <div class="row3">
+          <div class="field"><label for="s-gstin">Ship-to GSTIN <span class="hint">optional</span></label><input type="text" id="s-gstin" autocomplete="off"></div>
+          <div class="field"><label for="s-legalName">Name</label><input type="text" id="s-legalName"></div>
+          <div class="field"><label for="s-addr1">Address</label><input type="text" id="s-addr1"></div>
+          <div class="field"><label for="s-loc">Town or city</label><input type="text" id="s-loc"></div>
+          <div class="field"><label for="s-pin">PIN code</label><input type="text" id="s-pin" inputmode="numeric"></div>
+          <div class="field"><label for="s-state">State <span class="hint">when there is no GSTIN</span></label><select id="s-state"></select></div>
+        </div>
+      </details>
+
+      <h3>Lines</h3>
+      <p class="hint">Price and discount in rupees; quantity up to three decimals. The GST rate is yours to check for each HSN or SAC: the tool does not look rates up. For research, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">offline HSN/SAC and GST-rate finder</a>.</p>
+      <div id="lines"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="add-line">Add a line</button></div>
+
+      <div class="field"><label for="f-note">Note on the document <span class="hint">optional: order number, terms</span></label><input type="text" id="f-note" maxlength="200"></div>
+
+      <h3>Preview</h3>
+      <div id="preview" aria-live="polite"></div>
+      <div class="btnrow"><button class="btn primary" type="submit" id="issue">Issue</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Register</h2>
+    <p class="hint">Every document issued, newest first. Open one to make its IRP file, record the IRP's reply, get the PDF, or record a cancellation or void.</p>
+    <div id="register"></div>
+    <div id="doc-panel" class="card-ish" hidden>
+      <h3 id="doc-title"></h3>
+      <div id="doc-body"></div>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your business</h2>
+    <p class="hint">Goes on every document. Documents already issued keep the details they were issued with.</p>
+    <form id="settings-form" novalidate>
+      <div class="row3">
+        <div class="field"><label for="b-gstin">Your GSTIN</label><input type="text" id="b-gstin" autocomplete="off"></div>
+        <div class="field"><label for="b-legalName">Legal name</label><input type="text" id="b-legalName"></div>
+        <div class="field"><label for="b-tradeName">Trade name <span class="hint">optional</span></label><input type="text" id="b-tradeName"></div>
+        <div class="field"><label for="b-addr1">Address</label><input type="text" id="b-addr1"></div>
+        <div class="field"><label for="b-addr2">Address line 2 <span class="hint">optional</span></label><input type="text" id="b-addr2"></div>
+        <div class="field"><label for="b-loc">Town or city</label><input type="text" id="b-loc"></div>
+        <div class="field"><label for="b-pin">PIN code</label><input type="text" id="b-pin" inputmode="numeric"></div>
+      </div>
+      <h3>Turnover</h3>
+      <div class="row3">
+        <div class="field"><label for="b-highest">Highest aggregate turnover of any year from 2017-18 (Rs) <span class="hint">decides whether e-invoicing applies</span></label><input type="text" id="b-highest" inputmode="decimal" placeholder="e.g. 6,20,00,000"></div>
+        <div class="field"><label for="b-aato">Last year's aggregate turnover, AATO (Rs) <span class="hint">decides the 30-day limit and 6-digit HSN</span></label><input type="text" id="b-aato" inputmode="decimal" placeholder="e.g. 5,80,00,000"></div>
+      </div>
+      <p class="hint">Leave a figure empty if you do not know it: the tool then says it cannot tell, rather than guessing. The highest turnover covers every year, so it is never below last year's.</p>
+      <div class="field"><label for="b-key">IRP public key <span class="hint">optional: the PEM text from your IRP's developer portal. With it, the tool checks the signature on every QR you record</span></label><textarea id="b-key" rows="4" placeholder="-----BEGIN PUBLIC KEY-----"></textarea></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save business details</button></div>
+    </form>
+
+    <h2>Statutory figures</h2>
+    <p class="hint">Rules change by notification, so every figure is editable. The defaults and their sources are below; if you change one, note your source.</p>
+    <form id="params-form" novalidate>
+      <div class="row3">
+        <div class="field"><label for="x-threshold">E-invoice threshold (Rs) <span class="hint">turnover must exceed it</span></label><input type="text" id="x-threshold" inputmode="decimal"></div>
+        <div class="field"><label for="x-thresholdFrom">Threshold in force from</label><input type="date" id="x-thresholdFrom"></div>
+        <div class="field"><label for="x-reportingAato">30-day limit applies at AATO of (Rs) or more</label><input type="text" id="x-reportingAato" inputmode="decimal"></div>
+        <div class="field"><label for="x-reportingDays">Reporting limit (days, document date = day 1)</label><input type="text" id="x-reportingDays" inputmode="numeric"></div>
+        <div class="field"><label for="x-cancelHours">IRN cancellation window (hours)</label><input type="text" id="x-cancelHours" inputmode="numeric"></div>
+        <div class="field"><label for="x-schema12From">Schema version 1.2 for invoices dated from</label><input type="date" id="x-schema12From"></div>
+        <div class="field"><label for="x-rcmVoluntaryFrom">IRP takes self-invoices from</label><input type="date" id="x-rcmVoluntaryFrom"></div>
+        <div class="field"><label for="x-rcmIrnFrom">Self-invoices need an IRN from</label><input type="date" id="x-rcmIrnFrom"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save figures</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="board sources">
+        <thead><tr><th>Figure</th><th>Default</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>E-invoice threshold</td><td>Above Rs 5 crore in any year from 2017-18, from 1 Aug 2023</td><td>Notification 10/2023-Central Tax, amending 13/2020-CT; not changed in 2026 (Open MSME law check, 22 Dec 2026)</td></tr>
+          <tr><td>30-day reporting limit</td><td>AATO Rs 10 crore or more, from 1 Apr 2025</td><td>GSTN advisory on the time limit for reporting e-invoices (Maharashtra GST copy)</td></tr>
+          <tr><td>Self-invoices (RCMDOM, RCMIMP)</td><td>Taken from 15 Dec 2026; IRN needed from 1 Jan 2027</td><td>Notification 04/2026-Central Tax and 05/2026-Central Tax (schema 1.2)</td></tr>
+          <tr><td>Cancellation window</td><td>24 hours</td><td>GST e-invoice FAQ version 1.3 (GSTN, 11 Nov 2020)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Your data file: <span class="mono" id="data-file"></span>. Only your user account and the machine's administrators can read it. Back it up.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licensed. Not tax advice.</span>
+    <span>Nothing leaves this computer.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
