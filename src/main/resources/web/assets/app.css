@@ -88,3 +88,5 @@ details.field { border: 1px solid var(--line); border-radius: 8px; padding: 10px
 .note { margin: 16px 0 0; }
 /* links inside text are underlined, not told apart by colour alone */
 p a, .foot a, .hint a { text-decoration: underline; text-underline-offset: 2px; }
+/* a grid row must still hide when the script marks it hidden */
+[hidden] { display: none !important; }
