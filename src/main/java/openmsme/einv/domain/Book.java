@@ -481,7 +481,7 @@ public final class Book {
                     + " (supply types RCMDOM and RCMIMP, Notification 04/2026-Central Tax). This one is dated " + date + ".");
         }
         if (settings.highestTurnover() == null) {
-            return new Applicability("UNKNOWN", "Enter under Settings the highest aggregate turnover of any financial year from 2017-18. Until then the tool cannot say whether this needs an IRN.");
+            return new Applicability("UNKNOWN", "Enter under Settings the highest aggregate turnover of any completed financial year from 2017-18. Until then the tool cannot say whether this needs an IRN.");
         }
         if (date.isBefore(params.thresholdFrom())) {
             return new Applicability("UNKNOWN", "This tool holds the e-invoice threshold only from " + params.thresholdFrom() + "; check the threshold that applied on " + date + ".");
@@ -491,7 +491,7 @@ public final class Book {
         boolean over = settings.highestTurnover() > params.eInvoiceThreshold();
         if (!over) {
             return new Applicability("NOT_REQUIRED", yours + " does not exceed " + t + " (Rule 48(4) CGST Rules, Notification 10/2023-Central Tax). "
-                    + "E-invoicing applies from the year it does. The IRP does not take e-invoices from a business below the threshold.");
+                    + "E-invoicing applies from the financial year after the first one in which it does (Notification 13/2020-Central Tax: turnover \"in any preceding financial year\"). The IRP does not take e-invoices from a business below the threshold.");
         }
         String base = yours + " exceeds " + t + " (Rule 48(4) CGST Rules, Notification 10/2023-Central Tax, from 1 August 2023). ";
         if (!self) {

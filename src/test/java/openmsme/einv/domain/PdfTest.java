@@ -121,6 +121,19 @@ class PdfTest {
         }
     }
 
+    /** Review: the intra-state tax header ran into "GST %" on the printed page. */
+    @Test
+    void tableHeadersDoNotOverlap() {
+        Book b = Fixtures.inNet();
+        Document d = Fixtures.issue(b, sale("INV/1", TODAY, KA_BUYER, goods("82077010", "1", "NOS", "100", "0", "18")), TODAY);
+        assertTrue(d.intra());
+        String s = text(InvoicePdf.render(d, b.status(d), b.applicability(d)));
+        Matcher m = Pattern.compile("([0-9.]+) [0-9.]+ Td " + Pattern.quote("(" + Pdf.escape("CGST/SGST (Rs)") + ")")).matcher(s);
+        assertTrue(m.find(), "intra-state tax header");
+        double gstPercentRightEdge = 36 + 398 - 4; // "GST %" is right-aligned to its column's edge
+        assertTrue(Double.parseDouble(m.group(1)) >= gstPercentRightEdge, "starts at " + m.group(1));
+    }
+
     @Test
     void wrapNeverExceedsTheWidthAndEscapesBrackets() {
         for (String line : Pdf.wrap("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW and some (bracketed) words", 100, 8, true)) {

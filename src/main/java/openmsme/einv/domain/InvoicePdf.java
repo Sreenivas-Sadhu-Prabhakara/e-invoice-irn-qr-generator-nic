@@ -131,7 +131,7 @@ public final class InvoicePdf {
         // left edges; each amount column is wide enough for 1,23,45,678.00 at 8 pt
         double[] col = {L, L + 14, L + 150, L + 205, L + 262, L + 310, L + 372, L + 398, L + 460};
         String[] head = {"#", "Description, HSN / SAC", "Qty, unit", "Price (Rs)", "Disc. (Rs)", "Taxable (Rs)", "GST %",
-            d.intra() ? "CGST / SGST (Rs)" : "IGST (Rs)", "Total (Rs)"};
+            d.intra() ? "CGST/SGST (Rs)" : "IGST (Rs)", "Total (Rs)"};
         y = header(p, col, head, y + 6);
         int n = 1;
         for (Line l : d.lines()) {

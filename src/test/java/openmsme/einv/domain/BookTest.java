@@ -164,6 +164,15 @@ class BookTest {
         assertEquals("UNKNOWN", over.applicability("B2B", LocalDate.of(2023, 7, 31)).status());
     }
 
+    /** Review: the rule is turnover in a PRECEDING year, so the year it is crossed is not yet in the net. */
+    @Test
+    void theReasonSaysEInvoicingStartsTheYearAfterTheThresholdIsCrossed() {
+        String below = Fixtures.book(5_00_00_000L, null).applicability("B2B", TODAY).reason();
+        assertFalse(below.contains("from the year it does"), below);
+        assertTrue(below.contains("from the financial year after") && below.contains("preceding financial year"), below);
+        assertTrue(Fixtures.book(null, null).applicability("B2B", TODAY).reason().contains("completed financial year"));
+    }
+
     @Test
     void selfInvoicesFollowNotification04Of2026() {
         Book b = Fixtures.inNet();

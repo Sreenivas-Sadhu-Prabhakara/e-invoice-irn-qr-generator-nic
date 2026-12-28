@@ -43,7 +43,7 @@ GST-registered micro, small and medium businesses in India whose turnover has cr
 
 | Rule | What the tool does with it | Figure (editable under Settings) | Source, date read |
 |---|---|---|---|
-| Rule 48(4) CGST Rules; Notification 13/2020-CT as amended by 10/2023-CT | IRN needed for B2B when the highest aggregate turnover of any year from 2017-18 **exceeds** the threshold | Rs 5 crore, from 1 Aug 2023 | [Dhruva Advisors, 57th GST Council note](https://www.dhruvaadvisors.com/wp-content/uploads/2026/11/57th-GST-Council-Meeting.pdf), via the Open MSME law check of 22 Dec 2026 (unchanged in 2026) |
+| Rule 48(4) CGST Rules; Notification 13/2020-CT as amended by 10/2023-CT | IRN needed for B2B when the highest aggregate turnover of any completed (preceding) financial year from 2017-18 **exceeds** the threshold | Rs 5 crore, from 1 Aug 2023 | [Dhruva Advisors, 57th GST Council note](https://www.dhruvaadvisors.com/wp-content/uploads/2026/11/57th-GST-Council-Meeting.pdf), via the Open MSME law check of 22 Dec 2026 (unchanged in 2026) |
 | Rule 48(5) CGST Rules | An invoice that needed an IRN and has none is not an invoice: printed as NOT VALID | none | via [taxgst.in on RCM self-invoices](https://taxgst.in/e-invoicing-rcm-self-invoices-january-2027/), read 29 Dec 2026 |
 | GSTN advisory on the time limit for reporting e-invoices | Refuses to issue or export a document outside the window when AATO is Rs 10 crore or more; document date = day 1 | 30 days, Rs 10 crore, from 1 Apr 2025 | [Maharashtra GST copy of the advisory](https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760531580_293%20Advisory%20Time%20Limit%20for%20Reporting%20e%20Invoice%20on%20the%20IRP%20Portal%20%20Lowering%20of%20Threshold%20to%20AATO%2010%20Crores%20and%20Above.pdf), via the law check of 22 Dec 2026 |
 | Notification 04/2026-CT and 05/2026-CT (26 Oct 2026); schema version 1.2 | Supply types RCMDOM and RCMIMP; schema 1.2 for every self-invoice and for invoices dated from 1 Jan 2027, 1.1 before | IRP takes them from 15 Dec 2026; IRN needed from 1 Jan 2027 | [taxgst.in](https://taxgst.in/e-invoicing-rcm-self-invoices-january-2027/) and [Dhruva Advisors](https://www.dhruvaadvisors.com/wp-content/uploads/2026/11/57th-GST-Council-Meeting.pdf), via the law check of 22 Dec 2026; [taxgst.in on the voluntary period](https://taxgst.in/november-gstr-3b-due-20-december-2026/) |
@@ -70,7 +70,7 @@ java -jar target/e-invoice-irn-qr-generator-nic.jar -addr 127.0.0.1:8469 -data ~
 mvn -q test
 ```
 
-Start under **Settings**: your GSTIN, name and address, your highest turnover of any year since 2017-18, and last year's aggregate turnover (AATO).
+Start under **Settings**: your GSTIN, name and address, your highest turnover of any completed financial year since 2017-18 (the year you are in does not count until it ends), and last year's aggregate turnover (AATO).
 
 Data is one JSON file at the `-data` path, shown under Settings. It is written atomically with owner-only permissions (`rw-------`), so the people who can read it are you, anyone using your user account, and the machine's administrators. It holds your buyers' and suppliers' names, addresses and GSTINs and the IRP's replies. Downloaded file names carry the document number only. An empty, cut-off or foreign file is refused with a message and never opened as an empty register. The server binds to loopback.
 
